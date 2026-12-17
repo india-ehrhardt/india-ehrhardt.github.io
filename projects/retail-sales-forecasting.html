@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Retail sales forecasting | India Ehrhardt</title>
+<meta name="description" content="A retail analytics case study: forecasting daily sales for 1,115 Rossmann stores in Python, with an interactive Streamlit dashboard.">
+<link rel="canonical" href="https://india-ehrhardt.github.io/projects/retail-sales-forecasting.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Retail sales forecasting | India Ehrhardt">
+<meta property="og:description" content="A retail analytics case study: forecasting daily sales for 1,115 Rossmann stores in Python, with an interactive Streamlit dashboard.">
+<meta property="og:url" content="https://india-ehrhardt.github.io/projects/retail-sales-forecasting.html">
+<meta property="og:image" content="https://india-ehrhardt.github.io/assets/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap">
+<a class="name" href="../index.html">India Ehrhardt</a>
+<nav aria-label="Main"><a href="../index.html#projects">Projects</a><a href="../index.html#experience">Experience</a><a href="../index.html#skills">Skills</a><a href="../index.html#education">Education</a><a href="#contact">Contact</a></nav>
+</div></header>
+<main id="main">
+<article class="study"><div class="dark top"><div class="wrap"><a href="../index.html#projects">All projects</a><h1>Retail sales forecasting</h1><p class="intro">Rossmann store managers forecast their own daily sales up to six weeks ahead, with uneven accuracy. This project tests whether one model can do better than historical averages across 1,115 stores.</p><div class="btns"><a class="btn main" href="retail-dashboard.html">Open the dashboard</a><a class="btn" href="https://github.com/india-ehrhardt/rossman-sales-forecasting">View the code</a><a class="btn" href="https://rossman-sales-forecasting.streamlit.app/">Original Streamlit app</a></div></div></div>
+<div class="wrap"><dl class="meta"><div><dt>Type</dt><dd>Independent project, AI-assisted development</dd></div><div><dt>Data</dt><dd>About 1 million daily sales records, public Kaggle dataset</dd></div><div><dt>Tools</dt><dd>Python, pandas, LightGBM, Streamlit</dd></div></dl><section><h2>Business question</h2><div><p>Sales forecasts drive staffing and inventory. When each manager forecasts differently, a regional manager cannot tell a weak store from a weak forecast. A consistent forecast gives both a shared starting point.</p></div></section><section><h2>Approach</h2><div><ul><li>Cleaned daily sales from January 2013 to July 2015 and joined store details, promotions, and holidays.</li><li>Held out the most recent six weeks for validation, instead of a random sample, to mirror how a forecast is used.</li><li>Set a simple benchmark: each store's average sales for that day of the week.</li><li>Trained a LightGBM model on calendar, promotion, holiday, and competition features. Customer counts were excluded because they would not be known in advance.</li></ul></div></section><section><h2>Findings</h2><div><figure><div class="key"><span class="a">Actual</span><span class="f">Forecast</span></div><svg class="line" viewBox="0 0 1000 200" preserveAspectRatio="none" role="img" aria-label="Line chart of total daily sales across all stores. The forecast follows the weekly and promotional pattern of actual sales, with a visible overestimate in early July."><polyline points="0.0,160.3 28.6,155.6 57.1,163.1 85.7,164.1 114.3,165.4 142.9,153.3 171.4,156.1 200.0,2.4 228.6,14.7 257.1,86.0 285.7,101.5 314.3,99.1 342.9,169.9 371.4,127.4 400.0,160.2 428.6,145.3 457.1,144.6 485.7,141.0 514.3,163.9 542.9,33.1 571.4,76.0 600.0,92.7 628.6,103.6 657.1,115.7 685.7,158.6 714.3,133.2 742.9,161.3 771.4,168.3 800.0,151.8 828.6,154.3 857.1,170.8 885.7,36.9 914.3,82.4 942.9,100.0 971.4,91.5 1000.0,54.0" class="act"/><polyline points="0.0,156.9 28.6,146.9 57.1,153.8 85.7,159.3 114.3,161.1 142.9,139.2 171.4,155.9 200.0,31.4 228.6,28.9 257.1,53.3 285.7,44.7 314.3,88.0 342.9,113.1 371.4,137.6 400.0,149.3 428.6,156.8 457.1,154.8 485.7,148.9 514.3,158.1 542.9,35.1 571.4,85.2 600.0,103.1 628.6,109.3 657.1,106.0 685.7,157.7 714.3,145.0 742.9,158.9 771.4,163.2 800.0,162.1 828.6,154.4 857.1,164.2 885.7,48.5 914.3,94.7 942.9,99.1 971.4,72.1 1000.0,59.9" class="fc"/></svg>
+<div class="ax"><span>June 20, 2015</span><span>July 31, 2015</span></div><figcaption>Total daily sales across all stores, actual and forecast. Sundays are omitted because nearly all stores are closed. The vertical scale runs from 5 to 12 million. The forecast ran high in the first days of July.</figcaption></figure><figure><div class="bars"><div class="bar"><span>Historical average<b>0.236</b></span><i style="--w:100.0%"></i></div><div class="bar hi"><span>LightGBM model<b>0.149</b></span><i style="--w:63.1%"></i></div></div><figcaption>Forecast error on the six-week holdout (root mean square percentage error). Lower is better.</figcaption></figure><ul><li>The model's error was about 37% lower than the benchmark.</li><li>Average sales were about 39% higher on promotion days.</li><li>Which store it was mattered most, at about 71% of the model's total feature importance. Promotions came second at about 15%.</li></ul></div></section><section><h2>Business use</h2><div><p>The dashboard lets a regional manager choose a store, compare forecast with actual sales, and list stores selling below forecast by a chosen margin. It is meant to prompt a conversation about a store, not to settle one.</p></div></section><section><h2>Limitations</h2><div><ul><li>The holdout period was also used to decide when to stop training, so the reported error is probably somewhat optimistic. A separate final test period would fix that.</li><li>The higher sales on promotion days are an association. They do not measure what promotions caused.</li><li>This is a demonstration on public data from 2013 to 2015. It was not deployed at Rossmann.</li></ul></div></section><section><h2>How it was built</h2><div><p>I used AI-assisted development to build this project. The dashboard was first built in Streamlit. The version on this site uses the same saved predictions and runs in the browser, so it is always available. The Streamlit app may take a minute to wake up.</p></div></section></div></article>
+</main>
+<footer id="contact"><div class="wrap">
+<h2>Contact</h2>
+<p style="margin-top:18px">I am looking for roles in business intelligence, marketing and e-commerce analytics, consumer insights, and business strategy. The best way to reach me is by email at <a href="mailto:indiaehrhardt0@gmail.com">indiaehrhardt0@gmail.com</a>.</p>
+<div class="btns"><a class="btn" href="https://www.linkedin.com/in/india-ehrhardt-b7545a290/">LinkedIn</a><a class="btn" href="https://github.com/india-ehrhardt">GitHub</a><a class="btn" href="../assets/India_Ehrhardt_Resume.pdf">Résumé (PDF)</a></div>
+<p class="end">India Ehrhardt, Denver, Colorado. © 2026</p>
+</div></footer>
+</body>
+</html>

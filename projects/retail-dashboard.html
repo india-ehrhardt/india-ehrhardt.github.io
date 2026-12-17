@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Store forecast dashboard | India Ehrhardt</title>
+<meta name="description" content="An interactive retail sales forecasting dashboard: compare forecast and actual daily sales for 1,115 Rossmann stores and list stores selling below forecast.">
+<link rel="canonical" href="https://india-ehrhardt.github.io/projects/retail-dashboard.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Store forecast dashboard | India Ehrhardt">
+<meta property="og:description" content="An interactive retail sales forecasting dashboard: compare forecast and actual daily sales for 1,115 Rossmann stores and list stores selling below forecast.">
+<meta property="og:url" content="https://india-ehrhardt.github.io/projects/retail-dashboard.html">
+<meta property="og:image" content="https://india-ehrhardt.github.io/assets/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap">
+<a class="name" href="../index.html">India Ehrhardt</a>
+<nav aria-label="Main"><a href="../index.html#projects">Projects</a><a href="../index.html#experience">Experience</a><a href="../index.html#skills">Skills</a><a href="../index.html#education">Education</a><a href="#contact">Contact</a></nav>
+</div></header>
+<main id="main">
+<div class="dark top"><div class="wrap"><a href="retail-sales-forecasting.html">Retail case study</a>
+<h1>Store forecast dashboard</h1>
+<p class="intro">Forecast and actual daily sales for 1,115 Rossmann stores over the six-week validation period, June 20 to July 31, 2015. Choose a store, or set how far below forecast a store must fall to be flagged.</p></div></div>
+<div class="wrap dash">
+<p id="status" role="status">Loading store data</p>
+<noscript><p>This dashboard needs JavaScript. The main results are in the <a href="retail-sales-forecasting.html">case study</a>.</p></noscript>
+<div id="app" hidden>
+<dl class="facts kpis">
+<div><dt id="k1"></dt><dd>Average sales per open store on July 31<br><span id="k1d"></span></dd></div>
+<div><dt id="k2"></dt><dd>Forecast error across all stores and days (RMSPE, lower is better)</dd></div>
+<div><dt id="k3"></dt><dd>Stores at least <span class="thr"></span>% below forecast on July 31</dd></div>
+</dl>
+<section aria-labelledby="h1s"><div class="dhead"><h2 id="h1s">Store <span id="sname"></span></h2>
+<div class="ctl"><button type="button" id="prev">Previous</button><label for="store">Store number</label><input id="store" type="number" min="1" max="1115" value="1" inputmode="numeric"><button type="button" id="next">Next</button></div></div>
+<p id="sum" aria-live="polite"></p>
+<div class="key"><span class="a">Actual</span><span class="f">Forecast</span></div>
+<div class="plot" id="plot"><svg id="svg" role="img" aria-labelledby="h1s" aria-describedby="sum"></svg><div id="tip" hidden></div></div>
+<p class="when">Gaps are days the store was closed. Sales are in the dataset's original units.</p></section>
+<section aria-labelledby="h2s"><div class="dhead"><h2 id="h2s">Stores below forecast on July 31</h2>
+<div class="ctl"><label for="thr">At least <b><span class="thr"></span>%</b> below</label><input id="thr" type="range" min="5" max="50" value="15"></div></div>
+<p>Choose a store number to see its full chart.</p>
+<div class="tscroll" tabindex="0" role="region" aria-label="Flagged stores"><table><thead><tr><th scope="col">Store</th><th scope="col">Actual</th><th scope="col">Forecast</th><th scope="col">Difference</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<section><h2>What drives the forecast</h2><p>Share of the model's total feature importance. Which store it is matters most, because average sales differ widely between stores.</p><div class="bars"><div class="bar hi"><span>Store<b>71.4%</b></span><i style="--w:100.0%"></i></div><div class="bar"><span>Promotion<b>14.6%</b></span><i style="--w:20.4%"></i></div><div class="bar"><span>Day of week<b>5.5%</b></span><i style="--w:7.7%"></i></div><div class="bar"><span>Day of month<b>3.6%</b></span><i style="--w:5.1%"></i></div><div class="bar"><span>Month<b>3.5%</b></span><i style="--w:5.0%"></i></div><div class="bar"><span>All other features combined<b>1.4%</b></span><i style="--w:1.9%"></i></div></div></section>
+</div></div>
+<script>
+{
+const $ = id => document.getElementById(id), fmt = n => Math.round(n).toLocaleString("en-US");
+const days = Array.from({length: 42}, (_, i) => new Date(2015, 5, 20 + i));
+const dayName = i => days[i].toLocaleDateString("en-US", {weekday: "short", month: "short", day: "numeric"});
+let data = [], cur = 0, scale = null;
+const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+function rmspe(rows) {
+  let s = 0, n = 0;
+  for (const r of rows) r[1].forEach((a, i) => { if (a) { s += ((a - r[2][i]) / a) ** 2; n++; } });
+  return n ? Math.sqrt(s / n) : 0;
+}
+function draw() {
+  const [, act, fc] = data[cur], W = $("plot").clientWidth, H = W < 600 ? 260 : 360, L = 52, B = 28, T = 10, R = 8;
+  const top = Math.max(...act.filter(v => v !== null), ...fc.filter(v => v !== null));
+  const step = [500, 1000, 2000, 2500, 5000, 10000].find(s => top / s <= 5) || 10000, hi = Math.ceil(top / step) * step;
+  const x = i => L + i * (W - L - R) / 41, y = v => T + (1 - v / hi) * (H - T - B);
+  scale = {x, W, L, R};
+  const path = a => a.map((v, i) => v === null ? "" : (i && a[i - 1] !== null ? "L" : "M") + x(i).toFixed(1) + " " + y(v).toFixed(1)).join("");
+  const dots = (a, c) => a.map((v, i) => v !== null && (a[i - 1] ?? null) === null && (a[i + 1] ?? null) === null ? `<circle class="${c}d" cx="${x(i)}" cy="${y(v)}" r="3"/>` : "").join("");
+  let g = "";
+  for (let v = 0; v <= hi; v += step) g += `<line class="grid" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${fmt(v)}</text>`;
+  for (const i of W < 600 ? [2, 16, 30] : [2, 9, 16, 23, 30, 37]) g += `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${days[i].toLocaleDateString("en-US", {month: "short", day: "numeric"})}</text>`;
+  $("svg").setAttribute("viewBox", `0 0 ${W} ${H}`); $("svg").setAttribute("height", H);
+  $("svg").innerHTML = g + `<path class="act" d="${path(act)}"/><path class="fc" d="${path(fc)}"/>` + dots(act, "act") + dots(fc, "fc") + `<line id="cross" class="cross" y1="${T}" y2="${H - B}" visibility="hidden"/>`;
+  $("tip").hidden = true;
+}
+function show(i) {
+  cur = Math.max(0, Math.min(data.length - 1, i));
+  const r = data[cur], open = r[1].filter(v => v !== null), f = r[2].filter(v => v !== null);
+  $("sname").textContent = r[0]; $("store").value = r[0];
+  const gap = (mean(open) / mean(f) - 1) * 100;
+  $("sum").textContent = `Open ${open.length} of 42 days. Average daily sales were ${fmt(mean(open))}, ${Math.abs(gap).toFixed(1)}% ${gap < 0 ? "below" : "above"} the forecast average of ${fmt(mean(f))}. Forecast error for this store: ${(rmspe([r]) * 100).toFixed(1)}%.`;
+  $("prev").disabled = cur === 0; $("next").disabled = cur === data.length - 1;
+  draw();
+}
+function flag() {
+  const t = +$("thr").value;
+  document.querySelectorAll(".thr").forEach(e => e.textContent = t);
+  const f = data.map(r => [r[0], r[1][41], r[2][41]]).filter(r => r[1] !== null).map(r => [...r, (r[1] / r[2] - 1) * 100]).filter(r => r[3] <= -t).sort((a, b) => a[3] - b[3]);
+  $("k3").textContent = f.length;
+  $("rows").innerHTML = f.map(r => `<tr><td><button type="button" data-s="${r[0]}" aria-label="Show store ${r[0]}">${r[0]}</button></td><td>${fmt(r[1])}</td><td>${fmt(r[2])}</td><td>${r[3].toFixed(1)}%</td></tr>`).join("") || '<tr><td colspan="4">No stores were this far below forecast.</td></tr>';
+}
+function point(e) {
+  const b = $("svg").getBoundingClientRect(), {x, W, L, R} = scale;
+  const i = Math.max(0, Math.min(41, Math.round((e.clientX - b.left - L) / ((W - L - R) / 41)))), r = data[cur];
+  $("cross").setAttribute("x1", x(i)); $("cross").setAttribute("x2", x(i)); $("cross").setAttribute("visibility", "visible");
+  $("tip").textContent = r[1][i] === null ? `${dayName(i)}: closed` : `${dayName(i)}: actual ${fmt(r[1][i])}, forecast ${fmt(r[2][i])}`;
+  $("tip").hidden = false;
+}
+const index = n => data.findIndex(r => r[0] === n);
+fetch("../assets/retail-dashboard.json").then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => {
+  data = d; $("app").hidden = false; $("status").hidden = true;
+  const at = i => mean(data.map(r => r[1][i]).filter(v => v !== null)), ch = (at(41) / at(34) - 1) * 100;
+  $("k1").textContent = fmt(at(41)); $("k1d").textContent = `${Math.abs(ch).toFixed(1)}% ${ch < 0 ? "lower" : "higher"} than one week earlier`;
+  $("k2").textContent = (rmspe(data) * 100).toFixed(1) + "%";
+  flag(); show(0);
+  new ResizeObserver(() => draw()).observe($("plot"));
+}).catch(() => { $("status").textContent = "The store data did not load. Refresh the page to try again."; });
+$("prev").onclick = () => show(cur - 1); $("next").onclick = () => show(cur + 1);
+$("store").onchange = e => { const i = index(Math.round(+e.target.value)); show(i < 0 ? cur : i); };
+$("thr").oninput = flag;
+$("rows").onclick = e => { const b = e.target.closest("[data-s]"); if (b) { show(index(+b.dataset.s)); $("h1s").scrollIntoView({block: "center"}); } };
+$("plot").onpointermove = point; $("plot").onpointerdown = point;
+$("plot").onpointerleave = () => { $("tip").hidden = true; $("cross")?.setAttribute("visibility", "hidden"); };
+}
+</script>
+
+</main>
+<footer id="contact"><div class="wrap">
+<h2>Contact</h2>
+<p style="margin-top:18px">I am looking for roles in business intelligence, marketing and e-commerce analytics, consumer insights, and business strategy. The best way to reach me is by email at <a href="mailto:indiaehrhardt0@gmail.com">indiaehrhardt0@gmail.com</a>.</p>
+<div class="btns"><a class="btn" href="https://www.linkedin.com/in/india-ehrhardt-b7545a290/">LinkedIn</a><a class="btn" href="https://github.com/india-ehrhardt">GitHub</a><a class="btn" href="../assets/India_Ehrhardt_Resume.pdf">Résumé (PDF)</a></div>
+<p class="end">India Ehrhardt, Denver, Colorado. © 2026</p>
+</div></footer>
+</body>
+</html>

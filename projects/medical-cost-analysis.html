@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Medical cost analysis | India Ehrhardt</title>
+<meta name="description" content="A healthcare analytics case study: exploring medical insurance charges with multiple linear regression and feature selection in Python.">
+<link rel="canonical" href="https://india-ehrhardt.github.io/projects/medical-cost-analysis.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Medical cost analysis | India Ehrhardt">
+<meta property="og:description" content="A healthcare analytics case study: exploring medical insurance charges with multiple linear regression and feature selection in Python.">
+<meta property="og:url" content="https://india-ehrhardt.github.io/projects/medical-cost-analysis.html">
+<meta property="og:image" content="https://india-ehrhardt.github.io/assets/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap">
+<a class="name" href="../index.html">India Ehrhardt</a>
+<nav aria-label="Main"><a href="../index.html#projects">Projects</a><a href="../index.html#experience">Experience</a><a href="../index.html#skills">Skills</a><a href="../index.html#education">Education</a><a href="#contact">Contact</a></nav>
+</div></header>
+<main id="main">
+<article class="study"><div class="dark top"><div class="wrap"><a href="../index.html#projects">All projects</a><h1>Medical cost analysis</h1><p class="intro">Medical charges vary widely from person to person. This project looks at which characteristics go with higher charges, and whether a simpler model can explain them nearly as well.</p><div class="btns"><a class="btn main" href="https://github.com/india-ehrhardt/medical-cost-analysis/blob/main/medical_cost_analysis.ipynb">View the notebook</a><a class="btn" href="https://github.com/india-ehrhardt/medical-cost-analysis">View the repository</a></div></div></div>
+<div class="wrap"><dl class="meta"><div><dt>Type</dt><dd>Individual academic project</dd></div><div><dt>Data</dt><dd>1,338 insurance records</dd></div><div><dt>Tools</dt><dd>Python, pandas, scikit-learn, Seaborn</dd></div></dl><section><h2>Business question</h2><div><p>Cost analysts need to know which factors matter and how much complexity is worth carrying. A model with fewer inputs is easier to explain and maintain.</p></div></section><section><h2>Approach</h2><div><ul><li>Explored charges by age, body mass index (BMI), smoking status, number of children, sex, and region.</li><li>Split the data 80/20 and standardized numeric fields using the training data only.</li><li>Fit a multiple linear regression and reviewed its errors.</li><li>Compared models using one to eight predictors.</li></ul></div></section><section><h2>Findings</h2><div><figure><div class="bars"><div class="bar hi"><span>Smokers<b>$32,050</b></span><i style="--w:100.0%"></i></div><div class="bar"><span>Nonsmokers<b>$8,434</b></span><i style="--w:26.3%"></i></div></div><figcaption>Average medical charges by smoking status. The smoker average was about 3.8 times the nonsmoker average.</figcaption></figure><figure><img src="../assets/charges_by_age_and_bmi.png" width="627" height="512" loading="lazy" alt="Scatter plot of medical charges by age, colored by BMI category. Charges rise with age, and many of the highest charges fall in the obesity category."><figcaption>Charges rise with age, but people of the same age still vary widely.</figcaption></figure><table><thead><tr><th scope=col>Model</th><th scope=col>Training R²</th><th scope=col>Test R²</th></tr></thead><tbody><tr><td>All eight predictors</td><td>0.739</td><td>0.796</td></tr><tr><td>Five predictors</td><td>0.738</td><td>0.795</td></tr></tbody></table><figure><div class="bars"><div class="bar"><span>1 predictor<b>0.127</b></span><i style="--w:16.0%"></i></div><div class="bar"><span>2 predictors<b>0.775</b></span><i style="--w:97.4%"></i></div><div class="bar"><span>3 predictors<b>0.775</b></span><i style="--w:97.4%"></i></div><div class="bar"><span>4 predictors<b>0.773</b></span><i style="--w:97.1%"></i></div><div class="bar hi"><span>5 predictors<b>0.795</b></span><i style="--w:99.9%"></i></div><div class="bar"><span>6 predictors<b>0.795</b></span><i style="--w:99.9%"></i></div><div class="bar"><span>7 predictors<b>0.795</b></span><i style="--w:99.9%"></i></div><div class="bar"><span>8 predictors<b>0.796</b></span><i style="--w:100.0%"></i></div></div><figcaption>Test R² by number of predictors. Gains level off after five.</figcaption></figure></div></section><section><h2>Business use</h2><div><p>The full model explained about 80% of the variation in held-out charges. Dropping three predictors cost almost nothing, which favors the simpler model for explanation and early cost segmentation.</p></div></section><section><h2>Limitations</h2><div><ul><li>These are associations. They do not show that any factor causes higher charges, and they should not guide individual clinical or insurance decisions.</li><li>The predictor counts were compared on the test set, so that result is exploratory. Cross-validation on the training data would be a stronger check.</li><li>A straight-line model does not fit every group equally well.</li></ul></div></section><section><h2>Data source</h2><div><p>The dataset accompanies <cite>Murach's Python for Data Science</cite>, second edition. It is not redistributed here or in the repository.</p></div></section></div></article>
+</main>
+<footer id="contact"><div class="wrap">
+<h2>Contact</h2>
+<p style="margin-top:18px">I am looking for roles in business intelligence, marketing and e-commerce analytics, consumer insights, and business strategy. The best way to reach me is by email at <a href="mailto:indiaehrhardt0@gmail.com">indiaehrhardt0@gmail.com</a>.</p>
+<div class="btns"><a class="btn" href="https://www.linkedin.com/in/india-ehrhardt-b7545a290/">LinkedIn</a><a class="btn" href="https://github.com/india-ehrhardt">GitHub</a><a class="btn" href="../assets/India_Ehrhardt_Resume.pdf">Résumé (PDF)</a></div>
+<p class="end">India Ehrhardt, Denver, Colorado. © 2026</p>
+</div></footer>
+</body>
+</html>
